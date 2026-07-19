@@ -153,7 +153,18 @@ Step 'gnhf-run' {
 Step 'commit-recorded' {
     Push-Location $FixturePath
     try {
-        $log = git log --oneline 2>&1
+        # `git log --oneline` with multiple commits returns one line per
+        # commit. PowerShell's call operator captures multi-line native
+        # output as a `System.Object[]` (one element per line), and on a
+        # single-line repo as a `System.String`. The previous version
+        # assumed `$log` was always a string, so `$log -notmatch 'initial'`
+        # was actually the *array filter* operator when the run
+        # succeeded and two commits existed — `$log -notmatch 'initial'`
+        # then returned the non-matching commit as a 1-element array,
+        # which is truthy, and the test wrongly threw
+        # "no commits at all on this fixture". Coerce to a single
+        # newline-joined string first so the regex/split checks behave.
+        $log = (git log --oneline 2>&1) -join "`n"
         Add-Content -Path $logFile -Value "[commit-recorded] log=$log"
         if ($log -notmatch 'initial') {
             throw "no commits at all on this fixture"

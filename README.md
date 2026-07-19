@@ -80,7 +80,7 @@ cd agent-tools-lab
 | Tool | Status | Mode |
 |------|--------|------|
 | `axi` | Verified | native (node) |
-| `gnhf` | Installed | native (npm-global) |
+| `gnhf` | Verified | native (npm-global) |
 | `no-mistakes` | Verified | native (Go binary) |
 | `treehouse` | Verified | native (Go binary) |
 | `lavish-axi` | Verified | native (node) |

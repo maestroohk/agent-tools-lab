@@ -34,7 +34,7 @@
       "entry_command": "gnhf <objective>",
       "platform_expectation": "cross-platform",
       "windows_mode": "native (npm-global)",
-      "status": "Installed",
+      "status": "Verified",
       "pre_installed_path": "C:/Users/henry/AppData/Roaming/npm/gnhf",
       "pre_installed_version": "v0.1.41 (npm-global, broken shim under Git Bash; use node direct)",
       "install_steps": [
