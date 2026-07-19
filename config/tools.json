@@ -1,0 +1,122 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-07-19T15:05:00Z",
+  "remote_url_template": "https://github.com/kunchenguid/{id}.git",
+  "tools": [
+    {
+      "id": "axi",
+      "display_name": "AXI",
+      "kind": "paradigm+SDK",
+      "language": "TypeScript",
+      "clone_path": "tools/axi",
+      "remote_url": "https://github.com/kunchenguid/axi.git",
+      "branch": "main",
+      "commit_sha": "fbfe6d23f703ab2542d93bd6122846189950767b",
+      "commit_date": "2026-07-13T20:34:17Z",
+      "entry_command": "npx -y @kunchenguid/axi-cli",
+      "platform_expectation": "cross-platform",
+      "windows_mode": "native (node)",
+      "status": "Pending",
+      "install_steps": [
+        "pnpm install"
+      ]
+    },
+    {
+      "id": "gnhf",
+      "display_name": "GNHF",
+      "kind": "executable",
+      "language": "TypeScript / Node",
+      "clone_path": "tools/gnhf",
+      "remote_url": "https://github.com/kunchenguid/gnhf.git",
+      "branch": "main",
+      "commit_sha": "06de06d34c194419e77eae5078eb312971dfbba0",
+      "commit_date": "2026-07-10T12:49:24-07:00",
+      "entry_command": "gnhf <objective>",
+      "platform_expectation": "cross-platform",
+      "windows_mode": "native (npm-global)",
+      "status": "Pending",
+      "install_steps": [
+        "npm install -g gnhf"
+      ]
+    },
+    {
+      "id": "no-mistakes",
+      "display_name": "no-mistakes",
+      "kind": "executable+daemon",
+      "language": "Go",
+      "clone_path": "tools/no-mistakes",
+      "remote_url": "https://github.com/kunchenguid/no-mistakes.git",
+      "branch": "main",
+      "commit_sha": "2d10688c1753de85358ce6a74b72d90e696c4f05",
+      "commit_date": "2026-07-18T06:45:47Z",
+      "entry_command": "git push no-mistakes",
+      "platform_expectation": "cross-platform",
+      "windows_mode": "native (Go binary)",
+      "status": "Pending",
+      "pre_installed_path": "C:/Users/henry/.local/bin/no-mistakes.exe",
+      "pre_installed_version": "v1.31.2 (3c09496) 2026-06-27",
+      "install_steps": [
+        "go build -o bin/no-mistakes ./cmd/no-mistakes"
+      ]
+    },
+    {
+      "id": "treehouse",
+      "display_name": "Treehouse",
+      "kind": "executable",
+      "language": "Go",
+      "clone_path": "tools/treehouse",
+      "remote_url": "https://github.com/kunchenguid/treehouse.git",
+      "branch": "main",
+      "commit_sha": "f31e04e052a3fba1f50afedc65f2c781769aab4a",
+      "commit_date": "2026-07-14T13:09:41-07:00",
+      "entry_command": "treehouse",
+      "platform_expectation": "cross-platform",
+      "windows_mode": "native (Go binary)",
+      "status": "Pending",
+      "pre_installed_path": "C:/Users/henry/.local/bin/treehouse.exe",
+      "pre_installed_version": "v2.0.0",
+      "install_steps": [
+        "go build -o bin/treehouse ."
+      ]
+    },
+    {
+      "id": "lavish-axi",
+      "display_name": "Lavish Editor (lavish-axi)",
+      "kind": "executable+service",
+      "language": "TypeScript / Node",
+      "clone_path": "tools/lavish-axi",
+      "remote_url": "https://github.com/kunchenguid/lavish-axi.git",
+      "branch": "main",
+      "commit_sha": "55045850f61e7b23c8dbf8cc30d92bd6e31649d2",
+      "commit_date": "2026-07-14T13:53:50-07:00",
+      "entry_command": "lavish-axi <html-file>",
+      "platform_expectation": "cross-platform",
+      "windows_mode": "native (node)",
+      "status": "Pending",
+      "install_steps": [
+        "pnpm install",
+        "node scripts/build.js"
+      ]
+    },
+    {
+      "id": "firstmate",
+      "display_name": "Firstmate",
+      "kind": "agent-distro+scripts",
+      "language": "Bash",
+      "clone_path": "tools/firstmate",
+      "remote_url": "https://github.com/kunchenguid/firstmate.git",
+      "branch": "main",
+      "commit_sha": "b2bf95fa9e1eac5ff23eb0ea7f6c5241bfdf82eb",
+      "commit_date": "2026-07-18T20:09:24-07:00",
+      "entry_command": "firstmate",
+      "platform_expectation": "macos/linux preferred; WSL bridge on Windows",
+      "windows_mode": "WSL bridge",
+      "status": "Pending",
+      "pre_installed_path": "C:/Users/henry/firstmate/",
+      "install_steps": [
+        "git clone https://github.com/kunchenguid/firstmate.git",
+        "export PATH to ./bin"
+      ]
+    }
+  ]
+}

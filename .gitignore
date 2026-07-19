@@ -1,0 +1,53 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+.pnp.*
+
+# Go
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Tool build outputs (build outputs of cloned tool sources)
+tools/axi/dist/
+tools/axi/node_modules/
+tools/gnhf/dist/
+tools/gnhf/node_modules/
+tools/lavish-axi/dist/
+tools/lavish-axi/node_modules/
+tools/no-mistakes/bin/
+tools/treehouse/bin/
+tools/firstmate/.firstmate/
+tools/firstmate/data/
+tools/firstmate/state/
+tools/firstmate/config/
+tools/firstmate/projects/
+tools/firstmate/.env
+tools/firstmate/.no-mistakes/
+
+# Workspaces (disposable Git repos and WSL clones)
+workspaces/**/node_modules/
+workspaces/**/bin/
+workspaces/**/dist/
+workspaces/**/.next/
+workspaces/**/target/
+
+# Logs (keep *.log files inside logs/ but exclude secrets)
+logs/*-secret.log
+logs/*credentials*
+logs/*.token
+logs/*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
