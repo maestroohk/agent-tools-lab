@@ -16,7 +16,7 @@
       "entry_command": "npx -y @kunchenguid/axi-cli",
       "platform_expectation": "cross-platform",
       "windows_mode": "native (node)",
-      "status": "Pending",
+      "status": "Verified",
       "install_steps": [
         "pnpm install"
       ]
@@ -34,7 +34,9 @@
       "entry_command": "gnhf <objective>",
       "platform_expectation": "cross-platform",
       "windows_mode": "native (npm-global)",
-      "status": "Pending",
+      "status": "Installed",
+      "pre_installed_path": "C:/Users/henry/AppData/Roaming/npm/gnhf",
+      "pre_installed_version": "v0.1.41 (npm-global, broken shim under Git Bash; use node direct)",
       "install_steps": [
         "npm install -g gnhf"
       ]
@@ -52,7 +54,7 @@
       "entry_command": "git push no-mistakes",
       "platform_expectation": "cross-platform",
       "windows_mode": "native (Go binary)",
-      "status": "Pending",
+      "status": "Verified",
       "pre_installed_path": "C:/Users/henry/.local/bin/no-mistakes.exe",
       "pre_installed_version": "v1.31.2 (3c09496) 2026-06-27",
       "install_steps": [
@@ -72,7 +74,7 @@
       "entry_command": "treehouse",
       "platform_expectation": "cross-platform",
       "windows_mode": "native (Go binary)",
-      "status": "Pending",
+      "status": "Verified",
       "pre_installed_path": "C:/Users/henry/.local/bin/treehouse.exe",
       "pre_installed_version": "v2.0.0",
       "install_steps": [
@@ -92,7 +94,7 @@
       "entry_command": "lavish-axi <html-file>",
       "platform_expectation": "cross-platform",
       "windows_mode": "native (node)",
-      "status": "Pending",
+      "status": "Verified",
       "install_steps": [
         "pnpm install",
         "node scripts/build.js"
