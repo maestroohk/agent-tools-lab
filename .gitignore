@@ -47,6 +47,9 @@ logs/*.key
 treehouse.toml
 worktree-change.txt
 
+# Per-run firstmate dispatch shim (created by scripts/powershell/firstmate.ps1)
+workspaces/.firstmate-dispatch.sh
+
 # OS
 .DS_Store
 Thumbs.db

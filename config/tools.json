@@ -112,11 +112,14 @@
       "commit_date": "2026-07-18T20:09:24-07:00",
       "entry_command": "firstmate",
       "platform_expectation": "macos/linux preferred; WSL bridge on Windows",
-      "windows_mode": "WSL bridge",
-      "status": "Pending",
+      "windows_mode": "WSL bridge (lab's tools/firstmate clone; LF normalized for WSL bash)",
+      "status": "Verified",
       "pre_installed_path": "C:/Users/henry/firstmate/",
+      "pre_installed_version": "lab clone is the source of truth; pre-installed copy has CRLF broken under WSL",
       "install_steps": [
         "git clone https://github.com/kunchenguid/firstmate.git",
+        "strip CR from bin/*.sh (Windows git autocrlf may have left CRLF)",
+        "ensure bin/firstmate shim exists (lab bootstrap adds it)",
         "export PATH to ./bin"
       ]
     }

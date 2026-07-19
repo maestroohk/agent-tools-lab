@@ -71,7 +71,7 @@ try {
 }
 
 # Now run the demo CLI in three modes.
-$failures = @()
+$failures = New-Object System.Collections.Generic.List[string]
 
 function Run-DemoCase {
     param([string[]]$Args, [string]$Label, [int]$ExpectedExit, [string]$ExpectedSubstring)
@@ -92,10 +92,10 @@ function Run-DemoCase {
     if (Test-Path $stdoutFile) { $stdout = Get-Content -Raw $stdoutFile }
     Add-Content -Path $logFile -Value "[$Label] exit=$exit stdout=$stdout"
     if ($exit -ne $ExpectedExit) {
-        $failures += "${Label}: expected exit $ExpectedExit, got $exit"
+        $script:failures.Add("${Label}: expected exit $ExpectedExit, got $exit")
     }
     if ($ExpectedSubstring -and ($stdout -notmatch [regex]::Escape($ExpectedSubstring))) {
-        $failures += "${Label}: expected substring '$ExpectedSubstring' not in stdout"
+        $script:failures.Add("${Label}: expected substring '$ExpectedSubstring' not in stdout")
     }
 }
 

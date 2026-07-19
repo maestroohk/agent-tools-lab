@@ -38,13 +38,13 @@ if (-not $TreehouseBin) { throw 'treehouse binary not found' }
 $logFile = Get-LabLogPath 'test-treehouse.log'
 Add-Content -Path $logFile -Value "[$(Get-Date -Format o)] starting test-treehouse (bin=$TreehouseBin fixture=$FixturePath)"
 
-$failures = @()
+$failures = New-Object System.Collections.Generic.List[string]
 
 function Step {
     param([string]$Name, [scriptblock]$Action)
     Write-LabStep "Step: $Name"
     try { & $Action } catch {
-        $failures += "${Name}: $($_.Exception.Message)"
+        $script:failures.Add("${Name}: $($_.Exception.Message)")
         Add-Content -Path $logFile -Value "[$Name] EXCEPTION: $($_.Exception.Message)"
     }
 }
