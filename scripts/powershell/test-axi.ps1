@@ -24,7 +24,19 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module (Join-Path $here 'AgentToolsLab.psm1') -Force
 
 $root = Get-LabRoot
-$sdkDir = Join-Path $root 'tools/axi/packages/axi-sdk-js'
+# The SDK lives in the axi repo's packages/axi-sdk-js. The canonical
+# location is .local/tools/axi/; the legacy tools/axi/ is also
+# accepted.
+$sdkDir = $null
+foreach ($candidate in @(
+    (Join-Path $root '.local/tools/axi/packages/axi-sdk-js'),
+    (Join-Path $root 'tools/axi/packages/axi-sdk-js')
+)) {
+    if (Test-Path $candidate) { $sdkDir = $candidate; break }
+}
+if (-not $sdkDir) {
+    throw "axi-sdk-js not found. Run 'tools.ps1 bootstrap axi' first."
+}
 $demoScript = Join-Path $root 'fixtures/axi-demo/bin/axi-demo.mjs'
 
 if (-not (Test-Path $demoScript)) {
@@ -35,7 +47,8 @@ if (-not (Test-Path (Join-Path $sdkDir 'dist/index.js'))) {
     Write-LabStep "Building AXI SDK (dist/index.js missing)..."
     Push-Location $sdkDir
     try {
-        powershell -NoProfile -Command "pnpm install 2>&1 | Out-Null; pnpm build 2>&1 | Out-Null" 2>&1 | Out-Null
+        $env:CI = 'true'
+        powershell -NoProfile -Command "pnpm install --config.confirmModulesPurge=false 2>&1 | Out-Null; pnpm build 2>&1 | Out-Null" 2>&1 | Out-Null
     } finally {
         Pop-Location
     }

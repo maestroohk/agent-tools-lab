@@ -3,10 +3,31 @@
 // design principles (TOON, minimal default schema, structured errors).
 // Uses the actual axi-sdk-js from the cloned AXI repo.
 
-import {
-  runAxiCli,
-  AxiError,
-} from '../../../tools/axi/packages/axi-sdk-js/dist/index.js';
+import { existsSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+// The lab root is the parent of fixtures/, parent of scripts/, etc.
+// From fixtures/axi-demo/bin/ we walk up 4 levels.
+const labRoot = resolve(__dirname, '..', '..', '..');
+
+const sdkCandidates = [
+  resolve(labRoot, '.local/tools/axi/packages/axi-sdk-js/dist/index.js'),
+  resolve(labRoot, 'tools/axi/packages/axi-sdk-js/dist/index.js'),
+];
+const sdkPath = sdkCandidates.find((p) => existsSync(p));
+if (!sdkPath) {
+  console.error(JSON.stringify({
+    status: 'error',
+    code: 'SDK_NOT_FOUND',
+    message: 'axi-sdk-js dist/index.js not found; tried: ' + sdkCandidates.join('; '),
+  }));
+  process.exit(2);
+}
+
+const { runAxiCli, AxiError } = await import(pathToFileURL(sdkPath).href);
 
 const description =
   "Minimal AXI CLI demo. Shows: machine-readable JSON output, structured errors with exit codes, ambient context, and a top-level help.";
