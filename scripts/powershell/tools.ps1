@@ -98,9 +98,17 @@ function Show-Status {
 function Invoke-Test {
     param([string]$Name, [string]$Dir)
     $scripts = Get-TestScripts -Dir $Dir
-    $match = $scripts | Where-Object { $_.BaseName -eq "test-$Name" } | Select-Object -First 1
+    # Normalize tool aliases so `test lavish-axi` resolves to
+    # test-lavish.ps1, `test no-mistakes` resolves to test-no-mistakes.ps1,
+    # and the convenience alias `no_mistakes` resolves to the same.
+    $aliasMap = @{
+        'lavish-axi'   = 'lavish'
+        'no_mistakes'  = 'no-mistakes'
+    }
+    $resolved = if ($aliasMap.ContainsKey($Name)) { $aliasMap[$Name] } else { $Name }
+    $match = $scripts | Where-Object { $_.BaseName -eq "test-$resolved" } | Select-Object -First 1
     if (-not $match) {
-        Write-Error "no test script for '$Name' (looked for test-$Name.ps1 in $Dir)"
+        Write-Error "no test script for '$Name' (looked for test-$resolved.ps1 in $Dir)"
         return $false
     }
     Write-Host "--- running $($match.Name) ---" -ForegroundColor Cyan
@@ -108,18 +116,22 @@ function Invoke-Test {
     return ($proc.ExitCode -eq 0)
 }
 
+# Tools whose test is purely local (no outbound cloud, no long
+# detached daemons). test-all-safe includes only these.
+$script:SafeTestIds = @('axi', 'treehouse', 'lavish', 'no-mistakes', 'firstmate')
+
+# Tools whose test is cloud-backed or long-running. test-all-cloud
+# includes these. The run-mode (`tools.ps1 run <tool>`) is always
+# available regardless of this classification.
+$script:CloudTestIds = @('gnhf')
+
 function Invoke-AllSafeTests {
     param([string]$Dir)
-    $cfg = Get-ToolConfig
-    $safe = @('Verified', 'Installed')
     $results = @()
-    foreach ($t in $cfg.tools) {
-        if ($safe -notcontains $t.status) {
-            Write-Host "  skip $($t.id) (status=$($t.status))" -ForegroundColor DarkGray
-            continue
-        }
-        $ok = Invoke-Test -Name $t.id -Dir $Dir
-        $results += [pscustomobject]@{ id = $t.id; passed = $ok }
+    Write-Host "test-all-safe: local tests only (excluding cloud-backed workflows)" -ForegroundColor Cyan
+    foreach ($id in $script:SafeTestIds) {
+        $ok = Invoke-Test -Name $id -Dir $Dir
+        $results += [pscustomobject]@{ id = $id; passed = $ok }
     }
     Write-Host ""
     Write-Host "Test summary:" -ForegroundColor Cyan
@@ -130,6 +142,336 @@ function Invoke-AllSafeTests {
     }
     $failed = @($results | Where-Object { -not $_.passed })
     return $failed.Count -eq 0
+}
+
+function Invoke-AllCloudTests {
+    param([string]$Dir)
+    Write-Host "test-all-cloud: the following cloud-backed tests are queued:" -ForegroundColor Cyan
+    foreach ($id in $script:CloudTestIds) {
+        $entry = Get-ToolEntryFast -Id $id
+        Write-Host ("  - {0,-12} ({1})" -f $entry.id, $entry.kind) -ForegroundColor Gray
+    }
+    Write-Host ""
+    Write-Host "These tests run real agent backends and may consume cloud tokens." -ForegroundColor Yellow
+    $ans = Read-Host "Continue? [y/N]"
+    if ($ans -ne 'y' -and $ans -ne 'Y') {
+        Write-Host "aborted." -ForegroundColor Yellow
+        return $true
+    }
+    $results = @()
+    foreach ($id in $script:CloudTestIds) {
+        $ok = Invoke-Test -Name $id -Dir $Dir
+        $results += [pscustomobject]@{ id = $id; passed = $ok }
+        if (-not $ok) {
+            Write-Host "test-all-cloud: stopping on first failure ($id)" -ForegroundColor Red
+            break
+        }
+    }
+    Write-Host ""
+    Write-Host "Test summary:" -ForegroundColor Cyan
+    foreach ($r in $results) {
+        $color = if ($r.passed) { 'Green' } else { 'Red' }
+        $mark = if ($r.passed) { 'PASS' } else { 'FAIL' }
+        Write-Host ("  {0,-30} {1}" -f $r.id, $mark) -ForegroundColor $color
+    }
+    $failed = @($results | Where-Object { -not $_.passed })
+    return $failed.Count -eq 0
+}
+
+function Invoke-Run {
+    param([string]$Name, [string]$Dir, [string[]]$Rest)
+    $aliasMap = @{ 'lavish-axi' = 'lavish'; 'no_mistakes' = 'no-mistakes' }
+    $resolved = if ($aliasMap.ContainsKey($Name)) { $aliasMap[$Name] } else { $Name }
+    $runScript = Join-Path $Dir "run-$resolved.ps1"
+    if (-not (Test-Path $runScript)) {
+        Write-Error "no run script for '$Name' (looked for $runScript)"
+        exit 2
+    }
+    # Splat directly: Start-Process -ArgumentList re-tokenizes strings
+    # that already contain spaces, which would break
+    # `-Objective "Refactor src/lib.go to use generics"`. Calling
+    # powershell.exe with the script and the array as native args
+    # preserves each element as a single argv entry.
+    & powershell -NoProfile -ExecutionPolicy Bypass -File $runScript @Rest
+    exit $LASTEXITCODE
+}
+
+function Show-Help {
+    param([string]$Topic = '')
+    $root = Get-LabRoot
+    if (-not $Topic) {
+        @'
+
+Agent Tools Laboratory
+
+Usage:
+  tools.ps1 status                  show status for every tool
+  tools.ps1 status <tool>           show status for one tool
+  tools.ps1 bootstrap <tool>        clone/install/build a tool from config
+  tools.ps1 test <tool>             run the bounded test for one tool
+  tools.ps1 test-all-safe           local tests only (no cloud, no daemons)
+  tools.ps1 test-all-cloud          cloud-backed tests; confirms before running
+  tools.ps1 run <tool> [args]       launch a tool interactively for a human
+  tools.ps1 help                    show this banner
+  tools.ps1 help <verb>             show help for a specific verb
+  tools.ps1 help run                show help for the 'run' verb
+  tools.ps1 help <tool>             show the run-mode help for a tool
+  tools.ps1 launch <tool> [args]    launch a tool binary with arguments
+  tools.ps1 clean                   remove .local/ and workspaces/
+  tools.ps1 clean <tool>            remove only that tool's state
+  tools.ps1 <tool> [args]           forward to the per-tool wrapper
+
+Run vs Test:
+  test  : automated, bounded, non-interactive, suitable for regression
+  run   : interactive, observable, for a human; streams output live
+
+Run-mode tools:
+  axi         demo CLI (axisdk)
+  gnhf        bounded agent workflow (use -DryRun first; consumes cloud)
+  treehouse   init / get / return / destroy / shell
+  lavish      open an HTML file in the Lavish review editor
+  no-mistakes status / start / validate / stop / logs / doctor
+  firstmate   WSL bridge to the firstmate bash shim
+'@
+        return
+    }
+    $aliasMap = @{ 'lavish-axi' = 'lavish'; 'no_mistakes' = 'no-mistakes' }
+    $resolved = if ($aliasMap.ContainsKey($Topic)) { $aliasMap[$Topic] } else { $Topic }
+    switch ($Topic) {
+        'run' {
+            @'
+
+tools.ps1 run <tool> [args]
+
+Run-mode is for humans. It prints a banner describing the executable,
+the working directory, the backend and the model, then launches the
+real tool with output streamed live. Ctrl+C works because we do not
+detach.
+
+Examples:
+  tools.ps1 run axi
+  tools.ps1 run treehouse -Workspace . -Action status
+  tools.ps1 run treehouse -Workspace . -Action get -Lease
+  tools.ps1 run lavish -Path fixtures/lavish-demo/sample.html
+  tools.ps1 run gnhf -Workspace . -Objective "Refactor src/lib.go"
+  tools.ps1 run no-mistakes -Workspace . -Action status
+  tools.ps1 run firstmate -Workspace . -Task bootstrap
+
+Every run-mode script supports -DryRun which prints the exact command
+that would be executed and exits 0.
+'@
+        }
+        { $_ -in @('axi', 'gnhf', 'treehouse', 'lavish', 'no-mistakes', 'firstmate') } {
+            switch ($resolved) {
+                'axi' {
+                    @'
+
+tools.ps1 run axi [args]
+
+Runs the AXI demo CLI (axisdk) interactively. The demo imports the
+real axi-sdk-js from the cloned AXI repo and emits machine-readable
+JSON following AXI's design principles.
+
+Required parameters: none
+Optional parameters:
+  -Arguments <string[]>   forwarded to axi-demo (e.g. 'hello', 'fail')
+  -DryRun                 print the command and exit 0
+
+Example:
+  tools.ps1 run axi
+  tools.ps1 run axi -Arguments hello
+  tools.ps1 run axi -Arguments 'hello','--name=AI'
+  tools.ps1 run axi -Arguments fail
+
+Interactive: yes
+Cloud:       no
+WSL:         no
+Logs:        logs/run-axi.log
+'@
+                }
+                'gnhf' {
+                    @'
+
+tools.ps1 run gnhf
+
+Launches a real gnhf workflow against a disposable Git workspace. Use
+-DryRun first to inspect the exact command and the model before
+consuming any cloud tokens.
+
+Required parameters:
+  -Objective <string>     the prompt the agent will work on
+Optional parameters:
+  -Workspace <path>       disposable repo (default: workspaces/gnhf-run)
+  -Agent <name>           claude, codex, rovodev, opencode (default: claude)
+  -Model <name>           model name; surfaced in the banner (default: qwen3.5:cloud)
+  -MaxIterations <n>      default 1; gnhf aborts after N
+  -MaxTokens <n>          default 50000 (not 500000)
+  -CurrentBranch          run on the current branch instead of a gnhf branch
+  -DryRun                 print the command and exit 0
+
+Interactive: yes (Ctrl+C terminates the run)
+Cloud:       yes — gnhf invokes a real agent backend
+WSL:         no
+Logs:        logs/run-gnhf.log
+'@
+                }
+                'treehouse' {
+                    @'
+
+tools.ps1 run treehouse
+
+Drives a single treehouse subcommand interactively against a Git
+workspace. You stay in control: pass -Action and -Name explicitly.
+
+Required parameters:
+  -Workspace <path>       Git repo to operate on
+Optional parameters:
+  -Action <verb>          status | get | return | destroy | shell
+                          (default: status)
+  -Name <worktree-path>   for get/return/destroy/shell
+  -Lease                  pass --lease to `treehouse get`
+  -DryRun                 print the command and exit 0
+
+Example:
+  tools.ps1 run treehouse -Workspace . -Action status
+  tools.ps1 run treehouse -Workspace . -Action get -Lease
+  tools.ps1 run treehouse -Workspace . -Action shell -Name <path-from-get>
+
+Interactive: yes
+Cloud:       no
+WSL:         no
+Logs:        logs/run-treehouse.log
+'@
+                }
+                'lavish' {
+                    @'
+
+tools.ps1 run lavish
+
+Opens an HTML file in the Lavish review editor. The express server
+runs in the foreground; Ctrl+C stops it.
+
+Required parameters: none (defaults to fixtures/lavish-demo/sample.html)
+Optional parameters:
+  -Path <html-file>       HTML file or directory
+  -Port <n>               port for the express server (default: 0 = auto)
+  -OpenBrowser            open the browser to the session URL
+  -DryRun                 print the command and exit 0
+
+Example:
+  tools.ps1 run lavish
+  tools.ps1 run lavish -Path fixtures/lavish-demo/sample.html
+  tools.ps1 run lavish -Path my-report.html
+
+Interactive: yes (Ctrl+C stops the server)
+Cloud:       no
+WSL:         no
+Logs:        logs/run-lavish.log
+'@
+                }
+                'no-mistakes' {
+                    @'
+
+tools.ps1 run no-mistakes
+
+Drives a single no-mistakes subcommand interactively. The `start`
+action confirms before launching a long-lived daemon; everything else
+is read-only.
+
+Required parameters:
+  -Workspace <path>       Git repo (required for start/validate/stop/logs/runs)
+Optional parameters:
+  -Action <verb>          status | start | validate | stop | logs | doctor | runs
+                          (default: status)
+  -DryRun                 print the command and exit 0
+
+Example:
+  tools.ps1 run no-mistakes -Workspace . -Action status
+  tools.ps1 run no-mistakes -Workspace . -Action doctor
+  tools.ps1 run no-mistakes -Workspace . -Action runs
+
+Interactive: yes
+Cloud:       no
+WSL:         no
+Logs:        logs/run-no-mistakes.log
+'@
+                }
+                'firstmate' {
+                    @'
+
+tools.ps1 run firstmate
+
+Bridges to the firstmate bash shim via WSL. The shim may itself open
+tmux, zellij, or multi-pane sessions; we let it.
+
+Required parameters:
+  -Workspace <path>       Git repo (or firstmate home)
+  -Task <verb>            bootstrap | start | resume | etc.
+                          (default: bootstrap)
+Optional parameters:
+  -Runtime <name>         runtime name forwarded as FIRSTMATE_RUNTIME
+  -Model <name>           model name forwarded as FIRSTMATE_MODEL
+                          (default: qwen3.5:cloud)
+  -Distribution <name>    WSL distribution (default: Ubuntu)
+  -DryRun                 print the WSL command and exit 0
+
+Example:
+  tools.ps1 run firstmate -Workspace . -Task bootstrap
+  tools.ps1 run firstmate -Workspace . -Task start -Runtime local
+  tools.ps1 run firstmate -Workspace . -DryRun
+
+Interactive: yes
+Cloud:       confirms before any cloud-backed run
+WSL:         yes
+Logs:        logs/run-firstmate.log
+'@
+                }
+            }
+        }
+        'test' {
+            @'
+
+tools.ps1 test <tool>
+
+Test-mode is automated, bounded, and non-interactive. It writes to
+logs/test-<tool>.log and returns 0 on pass / non-zero on fail. The
+fixture it uses is a fresh disposable Git repo (or HTML file for
+lavish) so re-runs are deterministic.
+
+For cloud-backed tools (gnhf) prefer `tools.ps1 run <tool> -DryRun`
+first to inspect the planned invocation; then `tools.ps1 test <tool>`
+only when you are sure the model + token cap are within budget.
+'@
+        }
+        'test-all-safe' {
+            @'
+
+tools.ps1 test-all-safe
+
+Runs every local-only test. Excludes cloud-backed workflows (gnhf)
+and long-running daemon workflows. Safe to invoke unattended.
+
+Includes: axi, treehouse, lavish, no-mistakes, firstmate.
+'@
+        }
+        'test-all-cloud' {
+            @'
+
+tools.ps1 test-all-cloud
+
+Lists the cloud-backed tests that would run, requires explicit
+confirmation, then runs them one at a time and stops on first failure.
+Use `tools.ps1 test-all-cloud` only when you have budget for the
+selected model.
+
+Includes: gnhf (with the configured claude backend and qwen3.5:cloud
+model by default).
+'@
+        }
+        default {
+            Write-Host "no help topic: $Topic" -ForegroundColor Red
+        }
+    }
 }
 
 function Invoke-Bootstrap {
@@ -245,23 +587,7 @@ function Invoke-Launch {
 
 # No args: print help
 if ($Arguments.Count -eq 0) {
-    @'
-
-Agent Tools Laboratory
-
-Usage:
-  tools.ps1 status                  show status for every tool
-  tools.ps1 status <tool>           show status for one tool
-  tools.ps1 bootstrap <tool>        clone/install/build a tool from config
-  tools.ps1 test <tool>             run the bounded test for one tool
-  tools.ps1 test-all-safe           run the bounded test for every safe tool
-  tools.ps1 launch <tool> [args]    launch a tool binary with arguments
-  tools.ps1 clean                   remove .local/ and workspaces/
-  tools.ps1 clean <tool>            remove only that tool's state
-  tools.ps1 <tool> [args]           forward to the per-tool wrapper
-                                    (treehouse, no-mistakes, lavish,
-                                     gnhf, firstmate, axi)
-'@
+    Show-Help
     exit 0
 }
 
@@ -292,9 +618,21 @@ switch ($verb) {
         $ok = Invoke-AllSafeTests -Dir $here
         if ($ok) { exit 0 } else { exit 1 }
     }
+    'test-all-cloud' {
+        $ok = Invoke-AllCloudTests -Dir $here
+        if ($ok) { exit 0 } else { exit 1 }
+    }
     'verify'   {
         $ok = Invoke-AllSafeTests -Dir $here
         if ($ok) { exit 0 } else { exit 1 }
+    }
+    'run'      {
+        if ($rest.Count -lt 1) { Write-Error "'run' needs a tool name"; exit 2 }
+        Invoke-Run -Name $rest[0] -Dir $here -Rest ($rest[1..($rest.Count - 1)])
+    }
+    'help'     {
+        if ($rest.Count -gt 0) { Show-Help -Topic $rest[0] } else { Show-Help }
+        exit 0
     }
     'launch'   {
         if ($rest.Count -lt 1) { Write-Error "'launch' needs a tool name"; exit 2 }
@@ -308,6 +646,7 @@ switch ($verb) {
         $wrappers = @{
             'treehouse'   = 'treehouse.ps1'
             'no-mistakes' = 'no-mistakes.ps1'
+            'no_mistakes' = 'no-mistakes.ps1'
             'lavish'      = 'lavish.ps1'
             'lavish-axi'  = 'lavish.ps1'
             'gnhf'        = 'gnhf.ps1'
@@ -315,7 +654,7 @@ switch ($verb) {
             'axi'         = $null
         }
         if (-not $wrappers.ContainsKey($verb)) {
-            Write-Error "unknown verb: $verb (try: status, bootstrap, test, test-all-safe, launch, clean, or one of: $($wrappers.Keys -join ', '))"
+            Write-Error "unknown verb: $verb (try: status, bootstrap, test, test-all-safe, test-all-cloud, run, help, launch, clean, or one of: $($wrappers.Keys -join ', '))"
             exit 2
         }
         $wrapperName = $wrappers[$verb]

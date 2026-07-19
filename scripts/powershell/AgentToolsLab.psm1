@@ -162,7 +162,64 @@ function New-CLIInvocation {
     ,@($Command) + $args
 }
 
+# Format a banner of "what we are about to run" for a run-mode launch.
+# Output goes to the host; the same content is also written to a session
+# log file. Each call returns a scriptblock that callers can use to
+# append the post-run summary to the same session log.
+function New-RunSession {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][string]$Tool,
+        [Parameter(Mandatory = $true)][string]$Executable,
+        [Parameter(Mandatory = $true)][string]$Version,
+        [Parameter(Mandatory = $true)][string]$Mode,
+        [Parameter()][string]$Workspace,
+        [Parameter()][string]$Backend,
+        [Parameter()][string]$Model,
+        [Parameter(Mandatory = $true)][string]$CommandLine
+    )
+    $stamp = Get-Date -Format o
+    $logFile = Get-LabLogPath "run-$Tool.log"
+    $lines = @(
+        "=== Agent Tools Lab :: run $Tool ===",
+        "  started  : $stamp",
+        "  tool     : $Tool",
+        "  exec     : $Executable",
+        "  version  : $Version",
+        "  mode     : $Mode",
+        "  workspace: $Workspace",
+        "  backend  : $Backend",
+        "  model    : $Model",
+        "  command  : $CommandLine",
+        "  log      : $logFile"
+    )
+    foreach ($l in $lines) { Write-Host $l }
+    Add-Content -Path $logFile -Value ("`n" + ($lines -join "`n"))
+    return $logFile
+}
+
+# True if the path is the agent-tools-lab repo itself or any parent.
+# Used to refuse running mutating tools against the lab by accident.
+function Test-PathIsLab {
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)][string]$Path)
+    $root = Get-LabRoot
+    $resolved = (Resolve-Path -LiteralPath $Path -ErrorAction SilentlyContinue).Path
+    if (-not $resolved) { return $false }
+    return ($resolved.TrimEnd('\') -eq $root.TrimEnd('\'))
+}
+
+# Read a manifest entry as a flat hashtable for fast access.
+function Get-ToolEntryFast {
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)][string]$Id)
+    $configPath = Join-Path (Get-LabRoot) 'config\tools.json'
+    $cfg = Get-Content -Raw $configPath | ConvertFrom-Json
+    $cfg.tools | Where-Object { $_.id -eq $Id } | Select-Object -First 1
+}
+
 Export-ModuleMember -Function `
     Get-LabRoot, Get-LabLogPath, Get-LabResultPath, `
     ConvertTo-WslPath, Start-TrackedProcess, Stop-TrackedProcess, `
-    Get-ToolBinary, Write-LabStep, New-CLIInvocation
+    Get-ToolBinary, Write-LabStep, New-CLIInvocation, `
+    New-RunSession, Test-PathIsLab, Get-ToolEntryFast
