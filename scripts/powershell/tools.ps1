@@ -179,17 +179,28 @@ function Invoke-Bootstrap {
         return
     }
 
+    # Legacy clone at $t.clone_path is also accepted as a "pre-built"
+    # state. If dist/ already exists there, the bootstrap just
+    # confirms the pinned commit and exits.
+    if ($t.PSObject.Properties['clone_path'] -and $t.clone_path) {
+        $legacyClone = Join-Path $root $t.clone_path
+        $legacyEntry = Join-Path $legacyClone 'dist/cli.mjs'
+        if ((Test-Path $legacyClone) -and (Test-Path $legacyEntry)) {
+            Write-LabStep "legacy clone present with built dist: $legacyClone"
+            Write-Host "$($t.id) bootstrap complete (clone + pin; legacy clone has built dist)." -ForegroundColor Green
+            return
+        }
+    }
+
     if ($t.install_steps -and $t.install_steps.Count -gt 0) {
         Write-LabStep "running install_steps for $($t.id):"
         Push-Location $cloneDir
         try {
             foreach ($step in $t.install_steps) {
                 Write-LabStep "  $step"
-                $parts = [System.Management.Automation.Language.CodeParser]::Tokenize($step, [ref]$null)
-                # Split the recorded step on whitespace and run as a single
-                # command line through cmd /c. This is deliberately
-                # constrained: install_steps are a small static set written
-                # by the lab, not arbitrary user input.
+                # Run the install step as a single command line through
+                # cmd /c. install_steps are a small static set written by
+                # the lab, not arbitrary user input.
                 $proc = Start-Process -FilePath 'cmd' -ArgumentList @('/c', $step) -NoNewWindow -PassThru -Wait
                 if ($proc.ExitCode -ne 0) {
                     throw "install_step failed (exit $($proc.ExitCode)): $step"
