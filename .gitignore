@@ -12,6 +12,9 @@ bin/
 *.so
 *.dylib
 
+# But fixtures live under fixtures/ and must be tracked
+!fixtures/**/bin/
+
 # Tool build outputs (build outputs of cloned tool sources)
 tools/axi/dist/
 tools/axi/node_modules/
@@ -35,8 +38,6 @@ workspaces/**/bin/
 workspaces/**/dist/
 workspaces/**/.next/
 workspaces/**/target/
-
-# Logs (keep *.log files inside logs/ but exclude secrets)
 logs/*-secret.log
 logs/*credentials*
 logs/*.token
