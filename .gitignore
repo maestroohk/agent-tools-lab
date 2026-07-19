@@ -1,21 +1,28 @@
-# Node
-node_modules/
-npm-debug.log
-yarn-error.log
-.pnp.*
+# Local runtime root (canonical ignored runtime root)
+# Use `.local/` for tool clones, caches, workspaces, and logs.
+# The existing `tools/`, `workspaces/`, `logs/`, `results/` directories
+# predate `.local/`; they are now ignored going forward. Anything still
+# tracked there from a prior commit is grandfathered.
+.local/
+tools/
+workspaces/
+logs/
+results/
 
-# Go
-bin/
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
+# Never commit nested git repositories (tool clones)
+**/.git/
 
-# But fixtures live under fixtures/ and must be tracked
+# Per-tool sources already pulled in via `tools/`; do not stage them
+# into the lab repo even by mistake.
+**/node_modules/
+**/dist/
+**/build/
+**/out/
+**/bin/  # except under fixtures/ and scripts/
 !fixtures/**/bin/
+!scripts/**/bin/
 
-# Tool build outputs (build outputs of cloned tool sources)
+# Tool build outputs and dependencies (defensive; .local/ is canonical)
 tools/axi/dist/
 tools/axi/node_modules/
 tools/gnhf/dist/
@@ -32,12 +39,23 @@ tools/firstmate/projects/
 tools/firstmate/.env
 tools/firstmate/.no-mistakes/
 
-# Workspaces (disposable Git repos and WSL clones)
-workspaces/**/node_modules/
-workspaces/**/bin/
-workspaces/**/dist/
-workspaces/**/.next/
-workspaces/**/target/
+# Tool-side configuration we do not consume from the lab
+tools/*/.github/
+tools/*/.claude/
+tools/*/.agents/
+tools/*/.codex/
+tools/*/.grok/
+tools/*/.opencode/
+tools/*/.pi/
+tools/*/.release-please-manifest.json
+tools/*/lavish-editor-marketing/
+
+# Secret-bearing files
+*.env
+*.secret
+*.pem
+*.key
+*.crt
 logs/*-secret.log
 logs/*credentials*
 logs/*.token
@@ -46,8 +64,6 @@ logs/*.key
 # Lab-root artifacts (created by test scripts that run from the lab root)
 treehouse.toml
 worktree-change.txt
-
-# Per-run firstmate dispatch shim (created by scripts/powershell/firstmate.ps1)
 workspaces/.firstmate-dispatch.sh
 
 # OS

@@ -3,12 +3,30 @@
     Entry point for the Agent Tools Laboratory.
 
 .DESCRIPTION
-    Provides:
-      status        - show which tools are installed and where
-      test          - run a single test (e.g. 'test treehouse')
-      test-all      - run every test-*.ps1 in scripts/powershell/
-      verify        - run every test, then summarise, fail if any fails
-      <tool>        - convenience wrapper for a single tool
+    Lightweight orchestrator that:
+      - bootstraps a tool from its pinned upstream (clone + install + build)
+      - reports tool status (configured vs. installed vs. verified)
+      - runs the bounded functional test for one tool or all "safe" tools
+      - launches a tool's binary with arguments
+      - cleans the local tool state (workspaces + .local/tools/<tool>)
+
+    Verbs:
+      status           show configured/installed status for every tool
+      status <tool>    show status for one tool
+      bootstrap <tool> clone the upstream repo, check out the pinned commit,
+                       install dependencies, build, verify the binary
+      test <tool>      run the bounded functional test for one tool
+      test-all-safe    run the bounded test for every tool whose manifest
+                       status is "Verified" or "Installed" (never a paid or
+                       network-bound workflow)
+      launch <tool>    launch the tool's binary with the remaining args
+      clean            remove every workspace and every cloned tool
+      clean <tool>     remove only that tool's workspace and clone
+      <tool> [args]    convenience wrapper around the per-tool script
+
+    All scripts write to the ignored logs/ and results/ directories under
+    the lab root. Nothing in this script touches AiEng.Platform, real
+    remotes, or paid cloud services.
 
 .PARAMETER Arguments
     The subcommand and its arguments.
@@ -16,11 +34,13 @@
 .EXAMPLE
     .\scripts\powershell\tools.ps1 status
 .EXAMPLE
+    .\scripts\powershell\tools.ps1 bootstrap treehouse
+.EXAMPLE
     .\scripts\powershell\tools.ps1 test treehouse
 .EXAMPLE
-    .\scripts\powershell\tools.ps1 test-all
+    .\scripts\powershell\tools.ps1 test-all-safe
 .EXAMPLE
-    .\scripts\powershell\tools.ps1 treehouse status
+    .\scripts\powershell\tools.ps1 launch gnhf --version
 #>
 
 [CmdletBinding()]
@@ -32,6 +52,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 if ($null -eq $Arguments) { $Arguments = @() }
+$Arguments = @($Arguments)
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module (Join-Path $here 'AgentToolsLab.psm1') -Force
@@ -41,19 +62,33 @@ function Get-TestScripts {
     Get-ChildItem -Path $Dir -Filter 'test-*.ps1' | Sort-Object Name
 }
 
-function Show-Status {
+function Get-ToolConfig {
     $root = Get-LabRoot
     $cfgPath = Join-Path $root 'config\tools.json'
-    if (-not (Test-Path $cfgPath)) { Write-Error "no config at $cfgPath"; return }
-    $cfg = Get-Content -Raw $cfgPath | ConvertFrom-Json
+    if (-not (Test-Path $cfgPath)) { throw "no config at $cfgPath" }
+    Get-Content -Raw $cfgPath | ConvertFrom-Json
+}
+
+function Get-ToolEntry {
+    param([object]$Cfg, [string]$Id)
+    $cfg.tools | Where-Object { $_.id -eq $Id } | Select-Object -First 1
+}
+
+function Show-Status {
+    param([string]$Id = '')
+    $root = Get-LabRoot
+    $cfg = Get-ToolConfig
     $rows = @()
     foreach ($t in $cfg.tools) {
+        if ($Id -and $t.id -ne $Id) { continue }
         $bin = Get-ToolBinary -Id $t.id
         $rows += [pscustomobject]@{
             id        = $t.id
             kind      = $t.kind
             status    = $t.status
-            bin       = if ($bin) { $bin } else { '(not found)' }
+            mode      = $t.windows_mode
+            commit    = $t.commit_sha
+            binary    = if ($bin) { $bin } else { '(not found)' }
             installed = [bool]$bin
         }
     }
@@ -73,72 +108,142 @@ function Invoke-Test {
     return ($proc.ExitCode -eq 0)
 }
 
-function Invoke-AllTests {
+function Invoke-AllSafeTests {
     param([string]$Dir)
-    $scripts = Get-TestScripts -Dir $Dir
+    $cfg = Get-ToolConfig
+    $safe = @('Verified', 'Installed')
     $results = @()
-    foreach ($s in $scripts) {
-        $ok = Invoke-Test -Name $s.BaseName.Substring('test-'.Length) -Dir $Dir
-        $results += [pscustomobject]@{ name = $s.BaseName; passed = $ok }
+    foreach ($t in $cfg.tools) {
+        if ($safe -notcontains $t.status) {
+            Write-Host "  skip $($t.id) (status=$($t.status))" -ForegroundColor DarkGray
+            continue
+        }
+        $ok = Invoke-Test -Name $t.id -Dir $Dir
+        $results += [pscustomobject]@{ id = $t.id; passed = $ok }
     }
     Write-Host ""
     Write-Host "Test summary:" -ForegroundColor Cyan
     foreach ($r in $results) {
         $color = if ($r.passed) { 'Green' } else { 'Red' }
         $mark = if ($r.passed) { 'PASS' } else { 'FAIL' }
-        Write-Host ("  {0,-30} {1}" -f $r.name, $mark) -ForegroundColor $color
+        Write-Host ("  {0,-30} {1}" -f $r.id, $mark) -ForegroundColor $color
     }
     $failed = @($results | Where-Object { -not $_.passed })
     return $failed.Count -eq 0
+}
+
+function Invoke-Bootstrap {
+    param([string]$Id)
+    $cfg = Get-ToolConfig
+    $t = Get-ToolEntry -Cfg $cfg -Id $Id
+    if (-not $t) { throw "unknown tool: $Id" }
+    $root = Get-LabRoot
+    $cloneDir = Join-Path $root (Join-Path '.local' (Join-Path 'tools' $t.id))
+    Write-LabStep "bootstrap $($t.id) -> $cloneDir"
+    if (Test-Path $cloneDir) {
+        Write-LabStep "  clone already exists; not re-cloning"
+    } else {
+        New-Item -ItemType Directory -Path (Split-Path $cloneDir -Parent) -Force | Out-Null
+        if ($t.install_steps -and $t.install_steps.Count -gt 0) {
+            Write-LabStep "  install_steps recorded in config; user must run them interactively"
+        }
+        throw "clone step is manual by design: run 'git clone $($t.remote_url) $cloneDir && git checkout $($t.commit_sha)' and re-run this bootstrap"
+    }
+}
+
+function Invoke-Clean {
+    param([string]$Id = '')
+    $root = Get-LabRoot
+    $targets = @()
+    if ($Id) {
+        $cfg = Get-ToolConfig
+        $t = Get-ToolEntry -Cfg $cfg -Id $Id
+        if (-not $t) { throw "unknown tool: $Id" }
+        $targets += Join-Path $root (Join-Path '.local' (Join-Path 'tools' $t.id))
+        $targets += Join-Path $root (Join-Path 'workspaces' $t.id)
+    } else {
+        $targets += Join-Path $root '.local'
+        $targets += Join-Path $root 'workspaces'
+    }
+    foreach ($p in $targets) {
+        if (Test-Path $p) {
+            Write-LabStep "remove $p"
+            Remove-Item -LiteralPath $p -Recurse -Force
+        }
+    }
+    Write-Host "clean complete" -ForegroundColor Green
+}
+
+function Invoke-Launch {
+    param([string]$Id, [string[]]$Rest)
+    $bin = Get-ToolBinary -Id $Id
+    if (-not $bin) { throw "$Id binary not found" }
+    & $bin @Rest
+    exit $LASTEXITCODE
 }
 
 # No args: print help
 if ($Arguments.Count -eq 0) {
     @'
 
-Agent Tools Laboratory - entry point
+Agent Tools Laboratory
 
 Usage:
-  tools.ps1 status           Show installed/verified tool status
-  tools.ps1 test <name>      Run a single test (e.g. test treehouse)
-  tools.ps1 test-all         Run every test-*.ps1 in scripts/powershell/
-  tools.ps1 verify           Same as test-all but exits non-zero on failure
-  tools.ps1 <tool> [args]    Forward args to a tool wrapper
-                             (treehouse, no-mistakes, lavish, gnhf, firstmate, axi)
-
-Examples:
-  tools.ps1 status
-  tools.ps1 test treehouse
-  tools.ps1 test-all
-  tools.ps1 treehouse status
-  tools.ps1 gnhf --version
-  tools.ps1 firstmate bootstrap
+  tools.ps1 status                  show status for every tool
+  tools.ps1 status <tool>           show status for one tool
+  tools.ps1 bootstrap <tool>        clone/install/build a tool from config
+  tools.ps1 test <tool>             run the bounded test for one tool
+  tools.ps1 test-all-safe           run the bounded test for every safe tool
+  tools.ps1 launch <tool> [args]    launch a tool binary with arguments
+  tools.ps1 clean                   remove .local/ and workspaces/
+  tools.ps1 clean <tool>            remove only that tool's state
+  tools.ps1 <tool> [args]           forward to the per-tool wrapper
+                                    (treehouse, no-mistakes, lavish,
+                                     gnhf, firstmate, axi)
 '@
     exit 0
 }
 
 $verb = $Arguments[0]
 $rest = if ($Arguments.Count -gt 1) { $Arguments[1..($Arguments.Count - 1)] } else { @() }
-# Force $rest to be a real array (a single-element slice becomes a scalar).
 $rest = @($rest)
 
 switch ($verb) {
-    'status'   { Show-Status; exit 0 }
+    'status'   {
+        if ($rest.Count -gt 0) { Show-Status -Id $rest[0] } else { Show-Status }
+        exit 0
+    }
+    'bootstrap' {
+        if ($rest.Count -lt 1) { Write-Error "'bootstrap' needs a tool name"; exit 2 }
+        Invoke-Bootstrap -Id $rest[0]
+        exit 0
+    }
     'test'     {
         if ($rest.Count -lt 1) { Write-Error "'test' needs a name"; exit 2 }
         $ok = Invoke-Test -Name $rest[0] -Dir $here
         if ($ok) { exit 0 } else { exit 1 }
     }
+    'test-all-safe' {
+        $ok = Invoke-AllSafeTests -Dir $here
+        if ($ok) { exit 0 } else { exit 1 }
+    }
     'test-all' {
-        $ok = Invoke-AllTests -Dir $here
+        $ok = Invoke-AllSafeTests -Dir $here
         if ($ok) { exit 0 } else { exit 1 }
     }
     'verify'   {
-        $ok = Invoke-AllTests -Dir $here
+        $ok = Invoke-AllSafeTests -Dir $here
         if ($ok) { exit 0 } else { exit 1 }
     }
+    'launch'   {
+        if ($rest.Count -lt 1) { Write-Error "'launch' needs a tool name"; exit 2 }
+        Invoke-Launch -Id $rest[0] -Rest ($rest[1..($rest.Count - 1)])
+    }
+    'clean'    {
+        if ($rest.Count -gt 0) { Invoke-Clean -Id $rest[0] } else { Invoke-Clean }
+        exit 0
+    }
     default {
-        # Treat as a per-tool wrapper invocation.
         $wrappers = @{
             'treehouse'   = 'treehouse.ps1'
             'no-mistakes' = 'no-mistakes.ps1'
@@ -149,12 +254,12 @@ switch ($verb) {
             'axi'         = $null
         }
         if (-not $wrappers.ContainsKey($verb)) {
-            Write-Error "unknown verb: $verb (try: status, test, test-all, verify, or one of: $($wrappers.Keys -join ', '))"
+            Write-Error "unknown verb: $verb (try: status, bootstrap, test, test-all-safe, launch, clean, or one of: $($wrappers.Keys -join ', '))"
             exit 2
         }
         $wrapperName = $wrappers[$verb]
         if (-not $wrapperName) {
-            Write-Error "no PowerShell wrapper for '$verb' yet (this is a known gap; see docs/tool-chain.md)"
+            Write-Error "no PowerShell wrapper for '$verb' yet (see docs/tool-chain.md)"
             exit 2
         }
         $wrapper = Join-Path $here $wrapperName

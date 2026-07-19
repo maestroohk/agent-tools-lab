@@ -1,3 +1,0 @@
-error: "Demo failure: this is what an AXI structured error looks like"
-code: DEMO_ERROR
-help[2]: axi-demo hello           # try the success path,axi-demo help            # list available commands

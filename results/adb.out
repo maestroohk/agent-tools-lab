@@ -1,9 +1,0 @@
-Arguments count: 8
-  [--agent]
-  [claude]
-  [--max-iterations]
-  [1]
-  [--max-tokens]
-  [500000]
-  [--prompt-file]
-  [C:\Users\henry\AppData\Local\Temp\dummy-prompt.txt]

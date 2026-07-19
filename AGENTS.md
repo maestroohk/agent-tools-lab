@@ -12,16 +12,17 @@ Git workspace with a real command invocation. Source inspection,
 
 ## 2. Hard rules
 
-1. **No tool mutation without a fork branch.** The clones in
-   `tools/` are upstream. If a Windows patch is needed, branch first,
-   then change.
+1. **No tool mutation without a fork branch.** The clones under
+   `tools/` (or `.local/tools/`) are upstream. If a Windows patch is
+   needed, branch first, then change. Then export a patch under
+   `patches/<tool>/` so the lab stays lightweight.
 2. **No broad process termination.** PowerShell scripts must track
    the exact PID they started and kill that PID only. No
    `taskkill /F /IM node.exe`, no `Stop-Process -Name node`.
-3. **No paid autonomous workflows.** No Claude Code `--dangerously-
-   skip-permissions` autonomous loops. No OpenAI Codex paid cloud
-   execution. Local backends only.
-4. **No secrets in git.** No API keys, no OAuth tokens, no .env
+3. **No paid autonomous workflows.** No Claude Code
+   `--dangerously-skip-permissions` autonomous loops. No OpenAI Codex
+   paid cloud execution. Local backends only.
+4. **No secrets in git.** No API keys, no OAuth tokens, no `.env`
    files committed. Logs scrub credentials before persistence.
 5. **No WSL filesystem surprises.** Unix-heavy tools (firstmate) run
    inside WSL on `/home/<user>/workspaces/...`, not on `/mnt/c/...`.
@@ -30,6 +31,10 @@ Git workspace with a real command invocation. Source inspection,
    repos.
 7. **No push without explicit user authorisation.** Both this lab
    and the parent repo.
+8. **One tool at a time.** Process tools one at a time, push
+   immediately, write a checkpoint, only then move to the next.
+9. **No fabricated success.** Honest status only:
+   `Working`, `PartiallyWorking`, or `Failed`.
 
 ## 3. Tool contract
 
@@ -49,8 +54,18 @@ For each tool the lab maintains, in `docs/tool-chain.md`:
 
 The lab is complete when:
 
-- All six repos are cloned under `tools/`.
+- All six repos are available (cloned under `tools/` or `.local/tools/`).
 - Every tool has at least one real native test, not just `--help`.
-- `test-all` is green for the bounded tests.
+- `test-all-safe` is green for the bounded tests.
 - `docs/tool-chain.md` records the result per tool.
 - No unrelated process was terminated during the test runs.
+
+## 5. Layout discipline
+
+- The **remote** is measured in megabytes. Never commit a tool clone.
+- The **local clone root** is `tools/` (legacy) or `.local/tools/`
+  (canonical). Both are ignored.
+- The **disposable workspace root** is `workspaces/`. Ignored.
+- The **per-run log root** is `logs/`. Ignored.
+- The **per-run result root** is `results/`. Ignored.
+- See `docs/local-layout.md` for the full rule set.

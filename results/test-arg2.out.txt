@@ -1,4 +1,0 @@
-status: ok
-name: World
-message: "Hello, World!"
-timestamp: "2026-07-19T14:32:38.564Z"

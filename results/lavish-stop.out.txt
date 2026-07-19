@@ -1,3 +1,0 @@
-server:
-  status: stopped
-  port: 4387
