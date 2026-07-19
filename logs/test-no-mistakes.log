@@ -1,0 +1,13 @@
+[2026-07-19T15:55:26.8688017+03:00] starting test-no-mistakes (bin=C:/Users/henry/.local/bin/no-mistakes.exe fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\no-mistakes-fixture)
+[reset-fixture] EXCEPTION: The process cannot access the file 'C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\no-mistakes-fixture' because it is being used by another process.
+[no-mistakes-init] EXCEPTION: [33mA new version of no-mistakes is available: v1.31.2 -> v1.40.0
+[gate-push] EXCEPTION: warning: in the working copy of 'workspaces/no-mistakes-fixture/gate-test.txt', CRLF will be replaced by LF the next time Git touches it
+[pipeline-wait] EXCEPTION: [33mA new version of no-mistakes is available: v1.31.2 -> v1.40.0
+[upstream-received] EXCEPTION: Cannot find path 'C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\no-mistakes-upstream.git' because it does not exist.
+[2026-07-19T17:30:18.0924068+03:00] starting test-no-mistakes (bin=C:/Users/henry/.local/bin/no-mistakes.exe fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\no-mistakes-fixture)
+[reset-fixture] EXCEPTION: To C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\no-mistakes-upstream.git
+[no-mistakes-init] EXCEPTION: [33mA new version of no-mistakes is available: v1.31.2 -> v1.40.0
+[gate-push] head=c4c3114385bfabbfa8704bc738ffa81dc60a54c9
+[gate-push] EXCEPTION: fatal: 'no-mistakes' does not appear to be a git repository
+[pipeline-wait] EXCEPTION: [33mA new version of no-mistakes is available: v1.31.2 -> v1.40.0
+[upstream-received] heads=87798a6c2f35c1eaf857cc560a6d87f004f47542

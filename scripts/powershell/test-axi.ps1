@@ -74,22 +74,27 @@ try {
 $failures = New-Object System.Collections.Generic.List[string]
 
 function Run-DemoCase {
-    param([string[]]$Args, [string]$Label, [int]$ExpectedExit, [string]$ExpectedSubstring)
+    # NOTE: parameter cannot be named $Args; PowerShell reserves
+    # $Args as the function's automatic un-bound-arguments array,
+    # so the explicit parameter silently receives an empty value.
+    param([string[]]$CaseArgs, [string]$Label, [int]$ExpectedExit, [string]$ExpectedSubstring)
     Write-LabStep "Case: $Label"
     $stdoutFile = Get-LabResultPath "axi-$Label.out.txt"
     $stderrFile = Get-LabResultPath "axi-$Label.err.txt"
-    $allArgs = @($demoScript) + $Args
+    $allArgs = @($demoScript) + $CaseArgs
     Push-Location (Split-Path $demoScript -Parent)
     try {
         $proc = Start-Process -FilePath 'node' -ArgumentList $allArgs `
-            -NoNewWindow -PassThru -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
-        $proc.WaitForExit(30000) | Out-Null
+            -NoNewWindow -PassThru -Wait `
+            -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
     } finally {
-        Pop-Location
-    }
+        Pop-Location }
     $exit = $proc.ExitCode
     $stdout = ''
-    if (Test-Path $stdoutFile) { $stdout = Get-Content -Raw $stdoutFile }
+    if (Test-Path $stdoutFile) {
+        $raw = Get-Content -Raw $stdoutFile
+        if ($null -ne $raw) { $stdout = $raw }
+    }
     Add-Content -Path $logFile -Value "[$Label] exit=$exit stdout=$stdout"
     if ($exit -ne $ExpectedExit) {
         $script:failures.Add("${Label}: expected exit $ExpectedExit, got $exit")
@@ -99,9 +104,9 @@ function Run-DemoCase {
     }
 }
 
-Run-DemoCase -Args @('hello') -Label 'hello' -ExpectedExit 0 -ExpectedSubstring '"status": "ok"'
-Run-DemoCase -Args @('hello', '--name=AXI') -Label 'hello-named' -ExpectedExit 0 -ExpectedSubstring '"name": "AXI"'
-Run-DemoCase -Args @('fail') -Label 'fail' -ExpectedExit 1 -ExpectedSubstring 'DEMO_ERROR'
+Run-DemoCase -CaseArgs @('hello') -Label 'hello' -ExpectedExit 0 -ExpectedSubstring 'status: ok'
+Run-DemoCase -CaseArgs @('hello', '--name=AXI') -Label 'hello-named' -ExpectedExit 0 -ExpectedSubstring 'name: AXI'
+Run-DemoCase -CaseArgs @('fail') -Label 'fail' -ExpectedExit 1 -ExpectedSubstring 'DEMO_ERROR'
 
 if ($failures.Count -gt 0) {
     Write-Host "AXI test FAILED:" -ForegroundColor Red

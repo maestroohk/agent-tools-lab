@@ -119,7 +119,7 @@ function Get-ToolBinary {
     $cfg = Get-Content -Raw $configPath | ConvertFrom-Json
     $tool = $cfg.tools | Where-Object { $_.id -eq $Id } | Select-Object -First 1
     if (-not $tool) { throw "Unknown tool id: $Id" }
-    if ($tool.pre_installed_path -and (Test-Path $tool.pre_installed_path)) {
+    if ($tool.PSObject.Properties['pre_installed_path'] -and $tool.pre_installed_path -and (Test-Path $tool.pre_installed_path)) {
         return $tool.pre_installed_path
     }
     $local = Join-Path (Get-LabRoot) (Join-Path $tool.clone_path 'bin/')

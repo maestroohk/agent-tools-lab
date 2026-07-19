@@ -1,0 +1,140 @@
+[2026-07-19T16:31:23.4620629+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] EXCEPTION: The process cannot access the file 'C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test' because it is being used by another process.
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] bash: /mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate/bin/firstmate: No such file or directory
+[wsl-bootstrap] EXCEPTION: firstmate bootstrap did not create C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test/.firstmate
+[2026-07-19T16:32:00.2132775+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] bash: /mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate/bin/firstmate: No such file or directory
+[wsl-bootstrap] EXCEPTION: firstmate bootstrap did not create C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test/.firstmate
+[2026-07-19T16:33:06.2582797+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] bash: /mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate/bin/firstmate: No such file or directory
+[wsl-bootstrap] EXCEPTION: firstmate bootstrap did not create C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test/.firstmate
+[2026-07-19T16:38:33.2663246+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] PR_CHECK_MIGRATION: migration did not complete safely; inspect private state before rearming polls
+MISSING: treehouse (install: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh)
+MISSING: node (install: brew install node  # or the platform's package manager)
+MISSING: gh (install: brew install gh  # or the platform's package manager)
+MISSING: no-mistakes (install: curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh)
+MISSING: gh-axi (install: npm install -g gh-axi && gh-axi setup hooks)
+MISSING: chrome-devtools-axi (install: npm install -g chrome-devtools-axi && chrome-devtools-axi setup hooks)
+MISSING: tasks-axi (install: npm install -g tasks-axi)
+MISSING: quota-axi (install: npm install -g quota-axi)
+NEEDS_GH_AUTH
+EXIT=True
+
+[wsl-bootstrap] EXCEPTION: firstmate bootstrap did not exit 0
+[2026-07-19T16:40:20.3174878+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] PR_CHECK_MIGRATION: migration did not complete safely; inspect private state before rearming polls
+MISSING: treehouse (install: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh)
+MISSING: node (install: brew install node  # or the platform's package manager)
+MISSING: gh (install: brew install gh  # or the platform's package manager)
+MISSING: no-mistakes (install: curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh)
+MISSING: gh-axi (install: npm install -g gh-axi && gh-axi setup hooks)
+MISSING: chrome-devtools-axi (install: npm install -g chrome-devtools-axi && chrome-devtools-axi setup hooks)
+MISSING: tasks-axi (install: npm install -g tasks-axi)
+MISSING: quota-axi (install: npm install -g quota-axi)
+NEEDS_GH_AUTH
+EXIT=True
+
+[wsl-bootstrap] EXCEPTION: firstmate bootstrap did not exit 0
+[2026-07-19T16:41:41.0305407+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] EXCEPTION: bash: line 1: cd: $($wslFixture): No such file or directory
+[2026-07-19T16:42:39.5629970+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] EXCEPTION: bash: C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test\.bootstrap.sh: No such file or directory
+[2026-07-19T16:43:01.4868788+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] EXCEPTION: Cannot find path 'C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test\.bootstrap.sh' because it does not exist.
+[2026-07-19T16:43:52.8347403+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] EXCEPTION: Cannot find path 'C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test\.bootstrap.sh' because it does not exist.
+[2026-07-19T16:44:23.9600955+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] EXCEPTION: Cannot find path 'C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test\.bootstrap.sh' because it does not exist.
+[2026-07-19T16:45:22.8477049+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] EXCEPTION: Cannot find path 'C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test\.bootstrap.sh' because it does not exist.
+[2026-07-19T16:46:00.5650854+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] writing bash script to C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test\.bootstrap.sh (len=638)
+[wsl-bootstrap] script content: #!/usr/bin/env bash
+set +e
+cd '/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test'
+FIRSTMATE_HOME='/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test/.firstmate'
+bash '/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate/bin/firstmate' bootstrap --no-input > '/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test/.bootstrap-out' 2>&1
+echo EXIT=$? >> '/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test/.bootstrap-out'
+[wsl-bootstrap] PR_CHECK_MIGRATION: migration did not complete safely; inspect private state before rearming polls
+MISSING: treehouse (install: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh)
+MISSING: node (install: brew install node  # or the platform's package manager)
+MISSING: gh (install: brew install gh  # or the platform's package manager)
+MISSING: no-mistakes (install: curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh)
+MISSING: gh-axi (install: npm install -g gh-axi && gh-axi setup hooks)
+MISSING: chrome-devtools-axi (install: npm install -g chrome-devtools-axi && chrome-devtools-axi setup hooks)
+MISSING: tasks-axi (install: npm install -g tasks-axi)
+MISSING: quota-axi (install: npm install -g quota-axi)
+NEEDS_GH_AUTH
+EXIT=0
+
+[wsl-bootstrap] EXCEPTION: firstmate bootstrap did not create C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test/.firstmate
+[2026-07-19T16:48:49.8959821+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] PR_CHECK_MIGRATION: migration did not complete safely; inspect private state before rearming polls
+MISSING: treehouse (install: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh)
+MISSING: node (install: brew install node  # or the platform's package manager)
+MISSING: gh (install: brew install gh  # or the platform's package manager)
+MISSING: no-mistakes (install: curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh)
+MISSING: gh-axi (install: npm install -g gh-axi && gh-axi setup hooks)
+MISSING: chrome-devtools-axi (install: npm install -g chrome-devtools-axi && chrome-devtools-axi setup hooks)
+MISSING: tasks-axi (install: npm install -g tasks-axi)
+MISSING: quota-axi (install: npm install -g quota-axi)
+NEEDS_GH_AUTH
+EXIT=0
+
+[wsl-bootstrap] EXCEPTION: firstmate bootstrap did not emit the TANGLE worktree-tangle line
+[2026-07-19T16:49:16.3633786+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] PR_CHECK_MIGRATION: migration did not complete safely; inspect private state before rearming polls
+MISSING: treehouse (install: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh)
+MISSING: node (install: brew install node  # or the platform's package manager)
+MISSING: gh (install: brew install gh  # or the platform's package manager)
+MISSING: no-mistakes (install: curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh)
+MISSING: gh-axi (install: npm install -g gh-axi && gh-axi setup hooks)
+MISSING: chrome-devtools-axi (install: npm install -g chrome-devtools-axi && chrome-devtools-axi setup hooks)
+MISSING: tasks-axi (install: npm install -g tasks-axi)
+MISSING: quota-axi (install: npm install -g quota-axi)
+NEEDS_GH_AUTH
+EXIT=0
+
+[2026-07-19T17:30:05.8441445+03:00] starting test-firstmate (fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\workspaces\firstmate-test)
+[reset-fixture] ok
+[wsl-bootstrap] wslFixture=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/workspaces/firstmate-test wslFm=/mnt/c/Users/henry/source/repos/ai-engineering-platform/agent-tools-lab/tools/firstmate
+[wsl-bootstrap] PR_CHECK_MIGRATION: migration did not complete safely; inspect private state before rearming polls
+MISSING: treehouse (install: curl -fsSL https://kunchenguid.github.io/treehouse/install.sh | sh)
+MISSING: node (install: brew install node  # or the platform's package manager)
+MISSING: gh (install: brew install gh  # or the platform's package manager)
+MISSING: no-mistakes (install: curl -fsSL https://raw.githubusercontent.com/kunchenguid/no-mistakes/main/docs/install.sh | sh)
+MISSING: gh-axi (install: npm install -g gh-axi && gh-axi setup hooks)
+MISSING: chrome-devtools-axi (install: npm install -g chrome-devtools-axi && chrome-devtools-axi setup hooks)
+MISSING: tasks-axi (install: npm install -g tasks-axi)
+MISSING: quota-axi (install: npm install -g quota-axi)
+NEEDS_GH_AUTH
+EXIT=0
+

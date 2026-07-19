@@ -60,36 +60,59 @@ function Step {
     }
 }
 
-$sessionUrl = $null
+# Same wrapper as Step but returns the action's output so the caller
+# can capture a value into the script's own scope. The standard Step
+# helper runs the action in a child scope, so `$var = ...` inside an
+# action never escapes.
+function Invoke-Step {
+    param([string]$Name, [scriptblock]$Action)
+    Write-LabStep "Step: $Name"
+    try {
+        return & $Action
+    } catch {
+        $script:failures.Add("${Name}: $($_.Exception.Message)")
+        Add-Content -Path $logFile -Value "[$Name] EXCEPTION: $($_.Exception.Message)"
+    }
+}
 
-# 1. Open the fixture; assert envelope
-Step 'open-envelope' {
+# 1. Open the fixture; assert envelope. Returns the session URL.
+$sessionUrl = Invoke-Step 'open-envelope' {
     $stdoutFile = Get-LabResultPath 'lavish-open.out.txt'
     $stderrFile = Get-LabResultPath 'lavish-open.err.txt'
     $proc = Start-Process -FilePath 'node' `
         -ArgumentList @($entry, 'open', $FixturePath) `
-        -NoNewWindow -PassThru `
+        -NoNewWindow -PassThru -Wait `
         -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
-    $proc.WaitForExit(30000) | Out-Null
     if ($proc.ExitCode -ne 0) {
         $err = ''
-        if (Test-Path $stderrFile) { $err = Get-Content -Raw $stderrFile }
+        if (Test-Path $stderrFile) {
+            $raw = Get-Content -Raw $stderrFile
+            if ($null -ne $raw) { $err = $raw }
+        }
         throw "lavish-axi open exited with $($proc.ExitCode): $err"
     }
-    $stdout = Get-Content -Raw $stdoutFile
-    Add-Content -Path $logFile -Value "[open-envelope] stdout=$stdout"
-    if ($stdout -notmatch '"status": "opened"') {
-        throw "expected 'status: opened' in lavish-axi open output"
+    $stdout = ''
+    if (Test-Path $stdoutFile) {
+        $raw = Get-Content -Raw $stdoutFile
+        if ($null -ne $raw) { $stdout = $raw }
     }
-    if ($stdout -notmatch '"url":\s*"(http://[^"]+)"') {
+    Add-Content -Path $logFile -Value "[open-envelope] stdout=$stdout"
+    if ($stdout -notmatch 'status: opened') {
+        throw "expected 'status: opened' in lavish-axi open output. got: $stdout"
+    }
+    if ($stdout -notmatch 'url:\s*"(http://[^"]+)"') {
         throw "expected URL in lavish-axi open output"
     }
-    $sessionUrl = $Matches[1]
-    Add-Content -Path $logFile -Value "[open-envelope] sessionUrl=$sessionUrl"
+    $url = $Matches[1]
+    Add-Content -Path $logFile -Value "[open-envelope] sessionUrl=$url"
+    return $url
 }
 
 # 2. Verify the express server actually serves the page
 Step 'server-serves' {
+    if ([string]::IsNullOrWhiteSpace($sessionUrl)) {
+        throw "sessionUrl is empty; cannot verify"
+    }
     $tmp = Get-LabResultPath 'lavish-served.html'
     $code = (curl -s -o $tmp -w '%{http_code}' --max-time 5 $sessionUrl)
     Add-Content -Path $logFile -Value "[server-serves] http=$code url=$sessionUrl"
@@ -97,7 +120,9 @@ Step 'server-serves' {
         throw "expected HTTP 200 from $sessionUrl, got $code"
     }
     if (-not (Test-Path $tmp)) { throw "served body not written" }
-    $body = Get-Content -Raw $tmp
+    $body = ''
+    $raw = Get-Content -Raw $tmp
+    if ($null -ne $raw) { $body = $raw }
     if ($body -notmatch 'Lavish demo artifact') {
         throw "served body did not contain the expected fixture title"
     }
@@ -105,21 +130,38 @@ Step 'server-serves' {
 
 # 3. End the session
 Step 'end-session' {
-    Push-Location (Split-Path $FixturePath -Parent)
-    try {
-        $stdout = node $entry end $FixturePath 2>&1
-        Add-Content -Path $logFile -Value "[end-session] $stdout"
-        if ($stdout -notmatch '"status": "ended"') {
-            throw "expected 'status: ended' from end command"
-        }
-    } finally { Pop-Location }
+    $stdoutFile = Get-LabResultPath 'lavish-end.out.txt'
+    $stderrFile = Get-LabResultPath 'lavish-end.err.txt'
+    $proc = Start-Process -FilePath 'node' `
+        -ArgumentList @($entry, 'end', $FixturePath) `
+        -NoNewWindow -PassThru -Wait `
+        -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+    $stdout = ''
+    if (Test-Path $stdoutFile) {
+        $raw = Get-Content -Raw $stdoutFile
+        if ($null -ne $raw) { $stdout = $raw }
+    }
+    Add-Content -Path $logFile -Value "[end-session] stdout=$stdout exit=$($proc.ExitCode)"
+    if ($stdout -notmatch 'status: ended') {
+        throw "expected 'status: ended' from end command"
+    }
 }
 
 # 4. Stop the server
 Step 'stop-server' {
-    $stdout = node $entry stop 2>&1
-    Add-Content -Path $logFile -Value "[stop-server] $stdout"
-    if ($stdout -notmatch '"status": "stopped"') {
+    $stdoutFile = Get-LabResultPath 'lavish-stop.out.txt'
+    $stderrFile = Get-LabResultPath 'lavish-stop.err.txt'
+    $proc = Start-Process -FilePath 'node' `
+        -ArgumentList @($entry, 'stop') `
+        -NoNewWindow -PassThru -Wait `
+        -RedirectStandardOutput $stdoutFile -RedirectStandardError $stderrFile
+    $stdout = ''
+    if (Test-Path $stdoutFile) {
+        $raw = Get-Content -Raw $stdoutFile
+        if ($null -ne $raw) { $stdout = $raw }
+    }
+    Add-Content -Path $logFile -Value "[stop-server] stdout=$stdout exit=$($proc.ExitCode)"
+    if ($stdout -notmatch 'status: stopped') {
         throw "expected 'status: stopped' from stop command"
     }
 }

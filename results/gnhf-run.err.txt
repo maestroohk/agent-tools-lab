@@ -1,0 +1,4 @@
+[gnhf.ps1 debug] argString: "C:\Users\henry\AppData\Roaming\npm\node_modules\gnhf\dist\cli.mjs" --agent claude --max-iterations 1 --max-tokens 500000 "Add the line ""// Package lib provides basic arithmetic."" as a comment at the top of src/lib.go"
+
+  gnhf: Working tree is not clean. Commit or stash changes first.
+

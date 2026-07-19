@@ -1,0 +1,4 @@
+status: ok
+name: World
+message: "Hello, World!"
+timestamp: "2026-07-19T14:35:41.814Z"

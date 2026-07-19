@@ -1,0 +1,49 @@
+[2026-07-19T16:01:37.4835815+03:00] starting test-lavish (entry=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\tools\lavish-axi\dist\cli.mjs fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\fixtures\lavish-demo\sample.html)
+[open-envelope] EXCEPTION: lavish-axi open exited with : 
+[server-serves] EXCEPTION: Missing an argument for parameter 'SessionVariable'. Specify a parameter of type 'System.String' and try again.
+[end-session] session:   file: "C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html"   status: ended
+[end-session] EXCEPTION: expected 'status: ended' from end command
+[stop-server] server:   status: stopped   port: 4387
+[stop-server] EXCEPTION: expected 'status: stopped' from stop command
+[2026-07-19T17:30:14.9689865+03:00] starting test-lavish (entry=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\tools\lavish-axi\dist\cli.mjs fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\fixtures\lavish-demo\sample.html)
+[open-envelope] EXCEPTION: lavish-axi open exited with : 
+[server-serves] EXCEPTION: Missing an argument for parameter 'SessionVariable'. Specify a parameter of type 'System.String' and try again.
+[end-session] session:   file: "C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html"   status: ended
+[end-session] EXCEPTION: expected 'status: ended' from end command
+[stop-server] server:   status: stopped   port: 4387
+[stop-server] EXCEPTION: expected 'status: stopped' from stop command
+[2026-07-19T18:55:19.9157460+03:00] starting test-lavish (entry=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\tools\lavish-axi\dist\cli.mjs fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\fixtures\lavish-demo\sample.html)
+[open-envelope] EXCEPTION: lavish-axi open exited with : 
+[server-serves] EXCEPTION: Missing an argument for parameter 'SessionVariable'. Specify a parameter of type 'System.String' and try again.
+[end-session] session:   file: "C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html"   status: ended
+[end-session] EXCEPTION: expected 'status: ended' from end command
+[stop-server] server:   status: stopped   port: 4387
+[stop-server] EXCEPTION: expected 'status: stopped' from stop command
+[2026-07-19T18:56:09.2538844+03:00] starting test-lavish (entry=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\tools\lavish-axi\dist\cli.mjs fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\fixtures\lavish-demo\sample.html)
+[2026-07-19T18:59:39.1662209+03:00] starting test-lavish (entry=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\tools\lavish-axi\dist\cli.mjs fixture=C:\Users\henry\source\repos\ai-engineering-platform\agent-tools-lab\fixtures\lavish-demo\sample.html)
+[open-envelope] stdout=session:
+  file: "C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html"
+  url: "http://127.0.0.1:4387/session/df02adad5f124c26"
+  status: opened
+next_step: "Do not respond to the user just yet. Now you must run `lavish-axi poll C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html`. This command long-polls until the user sends feedback, ends the session, or the real browser proves a severe layout failure through the in-iframe audit, and it stays silent the whole time - that is normal, never kill it. If layout_warnings arrive, follow the poll response's next_step: repair and re-check the inaccessible or unusable content before involving the human. Cosmetic, intentional, transient, tiny, and uncertain observations stay silent. Do not pass --timeout-ms during normal agent use. Keep the poll in the foreground by default and let it return the feedback directly to the agent. A background poll is allowed only through a harness-native tracked background-job facility whose completion result is guaranteed to resume or notify the same agent. Never use `nohup`, shell `&`, `disown`, redirected fire-and-forget processes, or a detached terminal without an explicit verified callback merely to keep polling alive. If the harness has no completion-aware background facility, use the foreground poll or first wire a verified wake callback into the surrounding supervisor. Do not tell the user the artifact is being monitored until that wake path is live. If the poll gets killed or times out anyway, just re-run it - queued feedback is never lost. After applying feedback, run `lavish-axi poll C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html --agent-reply \"<message for the user>\"` without --timeout-ms to show your response in Lavish Editor and wait for more feedback. If the user ends the session, stop polling and do not reopen it by re-running `lavish-axi C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html` unless the user asks for further review or something genuinely important needs their visual attention - deliver routine updates directly in this conversation instead. When reopening is warranted, run `lavish-axi C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html --reopen`."
+
+[open-envelope] EXCEPTION: expected 'status: opened' in lavish-axi open output
+[server-serves] EXCEPTION: sessionUrl is empty; cannot verify
+[end-session] stdout=session:
+  file: "C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html"
+  status: ended
+ exit=0
+[end-session] EXCEPTION: expected 'status: ended' from end command
+[open-envelope] stdout=session:
+  file: "C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html"
+  url: "http://127.0.0.1:4387/session/df02adad5f124c26"
+  status: opened
+next_step: "Do not respond to the user just yet. Now you must run `lavish-axi poll C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html`. This command long-polls until the user sends feedback, ends the session, or the real browser proves a severe layout failure through the in-iframe audit, and it stays silent the whole time - that is normal, never kill it. If layout_warnings arrive, follow the poll response's next_step: repair and re-check the inaccessible or unusable content before involving the human. Cosmetic, intentional, transient, tiny, and uncertain observations stay silent. Do not pass --timeout-ms during normal agent use. Keep the poll in the foreground by default and let it return the feedback directly to the agent. A background poll is allowed only through a harness-native tracked background-job facility whose completion result is guaranteed to resume or notify the same agent. Never use `nohup`, shell `&`, `disown`, redirected fire-and-forget processes, or a detached terminal without an explicit verified callback merely to keep polling alive. If the harness has no completion-aware background facility, use the foreground poll or first wire a verified wake callback into the surrounding supervisor. Do not tell the user the artifact is being monitored until that wake path is live. If the poll gets killed or times out anyway, just re-run it - queued feedback is never lost. After applying feedback, run `lavish-axi poll C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html --agent-reply \"<message for the user>\"` without --timeout-ms to show your response in Lavish Editor and wait for more feedback. If the user ends the session, stop polling and do not reopen it by re-running `lavish-axi C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html` unless the user asks for further review or something genuinely important needs their visual attention - deliver routine updates directly in this conversation instead. When reopening is warranted, run `lavish-axi C:\\Users\\henry\\source\\repos\\ai-engineering-platform\\agent-tools-lab\\fixtures\\lavish-demo\\sample.html --reopen`."
+
+[open-envelope] sessionUrl=http://127.0.0.1:4387/session/df02adad5f124c26
+[stop-server] stdout=server:
+  status: stopped
+  port: 4387
+ exit=0
+[stop-server] EXCEPTION: expected 'status: stopped' from stop command
+[server-serves] EXCEPTION: Missing an argument for parameter 'SessionVariable'. Specify a parameter of type 'System.String' and try again.
