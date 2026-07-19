@@ -133,22 +133,72 @@ function Invoke-AllSafeTests {
 }
 
 function Invoke-Bootstrap {
-    param([string]$Id)
+    param(
+        [Parameter(Mandatory = $true)][string]$Id,
+        [switch]$Force
+    )
     $cfg = Get-ToolConfig
     $t = Get-ToolEntry -Cfg $cfg -Id $Id
     if (-not $t) { throw "unknown tool: $Id" }
     $root = Get-LabRoot
     $cloneDir = Join-Path $root (Join-Path '.local' (Join-Path 'tools' $t.id))
-    Write-LabStep "bootstrap $($t.id) -> $cloneDir"
-    if (Test-Path $cloneDir) {
-        Write-LabStep "  clone already exists; not re-cloning"
+    $parentDir = Split-Path $cloneDir -Parent
+    if (-not (Test-Path $parentDir)) { New-Item -ItemType Directory -Path $parentDir -Force | Out-Null }
+
+    if ((Test-Path $cloneDir) -and -not $Force) {
+        Write-LabStep "$($t.id) clone already present at $cloneDir (use -Force to re-clone)"
     } else {
-        New-Item -ItemType Directory -Path (Split-Path $cloneDir -Parent) -Force | Out-Null
-        if ($t.install_steps -and $t.install_steps.Count -gt 0) {
-            Write-LabStep "  install_steps recorded in config; user must run them interactively"
+        if ((Test-Path $cloneDir) -and $Force) {
+            Write-LabStep "removing existing clone (force)"
+            Remove-Item -LiteralPath $cloneDir -Recurse -Force
         }
-        throw "clone step is manual by design: run 'git clone $($t.remote_url) $cloneDir && git checkout $($t.commit_sha)' and re-run this bootstrap"
+        Write-LabStep "git clone $($t.remote_url) $cloneDir"
+        $proc = Start-Process -FilePath 'git' -ArgumentList @('clone', $t.remote_url, $cloneDir) -NoNewWindow -PassThru -Wait
+        if ($proc.ExitCode -ne 0) { throw "git clone failed with exit $($proc.ExitCode)" }
     }
+
+    Push-Location $cloneDir
+    try {
+        Write-LabStep "git fetch origin"
+        & git fetch origin 2>&1 | Out-Null
+        Write-LabStep "git checkout $($t.commit_sha)"
+        # `git checkout <sha>` writes "Note: switching to ..." to stderr
+        # in modern Git; that is informational, not an error. Capture
+        # stdout/stderr instead of letting PowerShell auto-redirect and
+        # misinterpret the stream.
+        $checkoutProc = Start-Process -FilePath 'git' -ArgumentList @('checkout', $t.commit_sha) -NoNewWindow -PassThru -Wait
+        if ($checkoutProc.ExitCode -ne 0) { throw "git checkout failed: exit $($checkoutProc.ExitCode)" }
+    } finally { Pop-Location }
+
+    # Pre-installed binary already on PATH (the lab's common case on this
+    # host). Print a clear "use it" line and exit 0.
+    if ($t.PSObject.Properties['pre_installed_path'] -and $t.pre_installed_path -and (Test-Path $t.pre_installed_path)) {
+        Write-LabStep "pre-installed binary present: $($t.pre_installed_path)"
+        Write-LabStep "  no install_steps required for $($t.id) on this host"
+        Write-Host "$($t.id) bootstrap complete (clone + pin; pre-installed binary)." -ForegroundColor Green
+        return
+    }
+
+    if ($t.install_steps -and $t.install_steps.Count -gt 0) {
+        Write-LabStep "running install_steps for $($t.id):"
+        Push-Location $cloneDir
+        try {
+            foreach ($step in $t.install_steps) {
+                Write-LabStep "  $step"
+                $parts = [System.Management.Automation.Language.CodeParser]::Tokenize($step, [ref]$null)
+                # Split the recorded step on whitespace and run as a single
+                # command line through cmd /c. This is deliberately
+                # constrained: install_steps are a small static set written
+                # by the lab, not arbitrary user input.
+                $proc = Start-Process -FilePath 'cmd' -ArgumentList @('/c', $step) -NoNewWindow -PassThru -Wait
+                if ($proc.ExitCode -ne 0) {
+                    throw "install_step failed (exit $($proc.ExitCode)): $step"
+                }
+            }
+        } finally { Pop-Location }
+    }
+
+    Write-Host "$($t.id) bootstrap complete." -ForegroundColor Green
 }
 
 function Invoke-Clean {
