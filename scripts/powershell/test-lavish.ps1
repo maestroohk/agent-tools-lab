@@ -41,7 +41,16 @@ $root = Get-LabRoot
 if (-not $FixturePath) { $FixturePath = Join-Path $root 'fixtures/lavish-demo/sample.html' }
 if (-not (Test-Path $FixturePath)) { throw "Fixture not found at $FixturePath" }
 
-$lavishRoot = Join-Path $root 'tools/lavish-axi'
+$lavishRoot = $null
+foreach ($candidate in @(
+    (Join-Path $root '.local/tools/lavish-axi'),
+    (Join-Path $root 'tools/lavish-axi')
+)) {
+    if (Test-Path $candidate) { $lavishRoot = $candidate; break }
+}
+if (-not $lavishRoot) {
+    throw "lavish-axi clone not found under .local/tools/ or tools/. Run 'tools.ps1 bootstrap lavish-axi' first."
+}
 $entry = Join-Path $lavishRoot 'dist/cli.mjs'
 
 if (-not (Test-Path $entry)) {

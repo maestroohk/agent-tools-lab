@@ -27,9 +27,18 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Import-Module (Join-Path $here 'AgentToolsLab.psm1') -Force
 
 $root = Get-LabRoot
-$entry = Join-Path $root 'tools/lavish-axi/dist/cli.mjs'
-if (-not (Test-Path $entry)) {
-    throw "lavish-axi entry not found at $entry. Run 'pnpm install && pnpm build' under tools/lavish-axi first."
+# Resolve the entry point. The canonical location is
+# .local/tools/lavish-axi/dist/cli.mjs (the bootstrap target). The
+# legacy tools/lavish-axi/ working copy is also accepted.
+$entry = $null
+foreach ($candidate in @(
+    (Join-Path $root '.local/tools/lavish-axi/dist/cli.mjs'),
+    (Join-Path $root 'tools/lavish-axi/dist/cli.mjs')
+)) {
+    if (Test-Path $candidate) { $entry = $candidate; break }
+}
+if (-not $entry) {
+    throw "lavish-axi entry not found. Run 'tools.ps1 bootstrap lavish-axi' first."
 }
 
 & node $entry @Arguments
