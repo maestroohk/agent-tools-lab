@@ -43,6 +43,10 @@ logs/*credentials*
 logs/*.token
 logs/*.key
 
+# Lab-root artifacts (created by test scripts that run from the lab root)
+treehouse.toml
+worktree-change.txt
+
 # OS
 .DS_Store
 Thumbs.db
